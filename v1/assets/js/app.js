@@ -72,7 +72,21 @@ const qc=$('.qc');if(qc){const D=JSON.parse($('script',qc).textContent);let i=0;
   q.setAttribute('aria-label',d.q);rl.textContent=d.r;co&&(co.textContent=d.c);no.forEach(x=>x.textContent=(i+1+'').padStart(2,'0'));
   im.forEach((m,j)=>{m.style.zIndex=j==i?3:j==p?2:1;if(j==i&&!first){m.style.transition='none';m.style.clipPath=dir>0?'inset(100% 0 0 0)':'inset(0 0 100% 0)';m.offsetWidth;m.style.transition='';m.style.clipPath='inset(0)'}})};
  show(0,1,true);$('.nx',qc).addEventListener('click',()=>show(i+1,1));$('.pv',qc).addEventListener('click',()=>show(i-1,-1));
- let sx=null;qc.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});qc.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>45)show(i+(d<0?1:-1),d<0?1:-1)},{passive:true})}
+ let sx=null,held=0,seen=false;new IntersectionObserver(es=>seen=es[es.length-1].isIntersecting,{threshold:.6}).observe(qc);if(!calm)setInterval(()=>{if(seen&&!document.hidden&&performance.now()>held&&matchMedia('(max-width:809.98px)').matches)show(i+1,1)},5200);qc.addEventListener('touchstart',e=>{held=performance.now()+9000;sx=e.touches[0].clientX},{passive:true});qc.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>45)show(i+(d<0?1:-1),d<0?1:-1)},{passive:true})}
+
+/* phones: rows to swipe that also move on by themselves, and cards that stack while you scroll */
+const phn=matchMedia('(max-width:809.98px)');
+const rail=(sel,mid)=>$$(sel).forEach(r=>{let hold=0,on=false,dir=1;const kids=()=>[...r.children].filter(c=>c.offsetWidth);
+ const at=c=>c.getBoundingClientRect().left-r.getBoundingClientRect().left+r.scrollLeft-(mid?(r.clientWidth-c.offsetWidth)/2:parseFloat(getComputedStyle(r).paddingLeft));
+ if(mid){const set=()=>{const k=kids();phn.matches&&r.scrollTo({left:at(k[k.length>>1]),behavior:'instant'})};set();phn.addEventListener('change',set);return}
+ if(calm)return;['touchstart','touchmove','touchend','pointerdown','wheel','focusin'].forEach(n=>r.addEventListener(n,()=>hold=performance.now()+8000,{passive:true}));
+ new IntersectionObserver(es=>on=es[es.length-1].isIntersecting,{threshold:.55}).observe(r);
+ setInterval(()=>{if(!on||!phn.matches||document.hidden||performance.now()<hold)return;const k=kids(),max=r.scrollWidth-r.clientWidth;if(max<8)return;if(r.scrollLeft>=max-4)dir=-1;else if(r.scrollLeft<=4)dir=1;
+  const x=r.scrollLeft,s=k.map(c=>Math.min(max,at(c))),n=dir>0?s.find(v=>v>x+8):s.filter(v=>v<x-8).pop();n!==undefined&&r.scrollTo({left:n,behavior:'smooth'})},3600)});
+const stacks=sel=>{const g=$$(sel).map(p=>[...p.children]);if(!g.length||calm)return;let w=0;
+ const f=()=>{w=0;g.forEach(c=>{const m=phn.matches?c.map(e=>[e.getBoundingClientRect().top,e.offsetHeight]):null;c.forEach((e,i)=>e.style.scale=m&&i<c.length-1?(1-.07*Math.min(1,Math.max(0,1-(m[i+1][0]-m[i][0])/m[i][1]))).toFixed(4):'')})};
+ const a=()=>{if(!w)w=requestAnimationFrame(f)};addEventListener('scroll',a,{passive:true});addEventListener('resize',a);a()};
+rail('.pg.tab1,.tm');rail('.pr',1);stacks('.rows,.phc');
 
 /* questions: each opens on its own, others stay as they are */
 $$('.fi button').forEach(b=>b.addEventListener('click',()=>{const o=b.parentElement.classList.toggle('on');b.setAttribute('aria-expanded',o)}));

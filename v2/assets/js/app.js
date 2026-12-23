@@ -58,6 +58,18 @@ $$('video').forEach(v=>{v.muted=true;if(calm)return;new IntersectionObserver(es=
 
 /* loading intro, home only, once per visit */
 const pre=$('.pre');if(pre){if(calm||store.get('seen2'))pre.remove();else{store.set('seen2',1);lenis&&lenis.stop();const w=$$('.wd b',pre),bar=$('.bl i',pre),t0=performance.now(),T=1900;bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(.62)',offset:.45},{transform:'scaleX(1)'}],{duration:T,easing:'ease-in-out',fill:'forwards'});requestAnimationFrame(()=>w[0].classList.add('on'));setTimeout(()=>{w[0].className='off';w[1].classList.add('on')},800);setTimeout(()=>{pre.classList.add('up');lenis&&lenis.start();setTimeout(()=>pre.remove(),900)},T+150)}}
-const go=()=>{fit();lay();if(location.hash){const t=document.getElementById(location.hash.slice(1));t&&setTimeout(()=>lenis?lenis.scrollTo(t,{immediate:true,force:true,offset:innerWidth<810?-52:-20}):t.scrollIntoView(),60)}};
+/* phones: rows to swipe that also move on by themselves, and cards that stack while you scroll */
+const phn=matchMedia('(max-width:809.98px)');
+const rail=(sel,mid)=>$$(sel).forEach(r=>{let hold=0,on=false,dir=1;const kids=()=>[...r.children].filter(c=>c.offsetWidth);
+ const at=c=>c.getBoundingClientRect().left-r.getBoundingClientRect().left+r.scrollLeft-(mid?(r.clientWidth-c.offsetWidth)/2:parseFloat(getComputedStyle(r).paddingLeft));
+ if(mid){const set=()=>{const k=kids();phn.matches&&r.scrollTo({left:at(k[k.length>>1]),behavior:'instant'})};set();phn.addEventListener('change',set);return}
+ if(calm)return;['touchstart','touchmove','touchend','pointerdown','wheel','focusin'].forEach(n=>r.addEventListener(n,()=>hold=performance.now()+8000,{passive:true}));
+ new IntersectionObserver(es=>on=es[es.length-1].isIntersecting,{threshold:.55}).observe(r);
+ setInterval(()=>{if(!on||!phn.matches||document.hidden||performance.now()<hold)return;const k=kids(),max=r.scrollWidth-r.clientWidth;if(max<8)return;if(r.scrollLeft>=max-4)dir=-1;else if(r.scrollLeft<=4)dir=1;
+  const x=r.scrollLeft,s=k.map(c=>Math.min(max,at(c))),n=dir>0?s.find(v=>v>x+8):s.filter(v=>v<x-8).pop();n!==undefined&&r.scrollTo({left:n,behavior:'smooth'})},3600)});
+const stacks=sel=>{const g=$$(sel).map(p=>[...p.children]);if(!g.length||calm)return;let w=0;
+ const f=()=>{w=0;g.forEach(c=>{const m=phn.matches?c.map(e=>[e.getBoundingClientRect().top,e.offsetHeight]):null;c.forEach((e,i)=>e.style.scale=m&&i<c.length-1?(1-.07*Math.min(1,Math.max(0,1-(m[i+1][0]-m[i][0])/m[i][1]))).toFixed(4):'')})};
+ const a=()=>{if(!w)w=requestAnimationFrame(f)};addEventListener('scroll',a,{passive:true});addEventListener('resize',a);a()};
+const go=()=>{fit();lay();rail('.pj:not(.flt~.pj),.tm,.g3,.rvs.tk>ul');rail('.pr,.tb',1);stacks('.bn>.l,.vl .vs');if(location.hash){const t=document.getElementById(location.hash.slice(1));t&&setTimeout(()=>lenis?lenis.scrollTo(t,{immediate:true,force:true,offset:innerWidth<810?-52:-20}):t.scrollIntoView(),60)}};
 document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]).then(go):go();
 })();
