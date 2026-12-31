@@ -285,3 +285,10 @@ img,video,svg{display:block}img,video{max-width:none}a{color:inherit;text-decora
 .idea2 .mkd::before{top:9%}
 /* phones: the small cards show the name only, so no words sit on a face */
 @media(max-width:809.98px){.wk:not(.row) .wc:not(:first-child) .r:first-of-type{justify-content:flex-end}.wk:not(.row) .wc:not(:first-child) .r p{display:none}}
+/* ===== the page moves with the scroll (31 Dec, round 2) ===== */
+main>section{overflow-x:clip}
+.live main>section{position:sticky;top:min(0px,calc(100svh - var(--h,100svh)))}
+.hero::before{translate:0 var(--hy,0px)}
+.wc .fill,.sr .ph>img,.pkg .im>img{transform:scale(var(--z,1))}
+.fill .wd{transition:none}.fill .mkd::before{transition:none;transform:rotate(-1.4deg) scaleX(var(--m,1))}
+.wk.row.walk{scroll-snap-type:none}
